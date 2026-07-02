@@ -79,4 +79,14 @@ class MockDatabase {
       return null;
     }
   }
+
+  static Folio? findFolioByProductMspn(String mspn) {
+    try {
+      return _folios.firstWhere(
+        (f) => f.items.any((item) => item.mspn.trim() == mspn.trim()),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 }

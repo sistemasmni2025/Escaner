@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'screens/search_screen.dart';
+import 'zebra_channel_manager.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  ZebraChannelManager.initialize();
   // Hide status bar and system navigation buttons for full screen immersion
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   runApp(const MyApp());

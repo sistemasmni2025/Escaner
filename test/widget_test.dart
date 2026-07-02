@@ -1,30 +1,27 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:escaner/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('Search Screen initial state smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Verify brand and header text are shown
+    expect(find.text('MULTILLANTAS NIETO'), findsOneWidget);
+    expect(find.text('Control de Existencias'), findsOneWidget);
+    expect(find.text('Lector Zebra TC21 Activo'), findsOneWidget);
+    expect(find.text('Listo para Escanear'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    // Verify manual input field is hidden initially
+    expect(find.byType(TextField), findsNothing);
+
+    // Tap the 'Ingresar código manual' text button
+    await tester.tap(find.text('Ingresar código manual'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Verify manual input field is now shown
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Buscar Referencia / Producto'), findsOneWidget);
   });
 }
