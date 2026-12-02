@@ -37,6 +37,9 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +66,7 @@ flutter:
 
   assets:
     - icon.png
+    - assets/logo_n.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

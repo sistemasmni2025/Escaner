@@ -1,44 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'screens/search_screen.dart';
+
+import 'api.dart';
+import 'screens/shell.dart';
+import 'screens/login.dart';
+import 'theme.dart';
 import 'zebra_channel_manager.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ZebraChannelManager.initialize();
-  // Hide status bar and system navigation buttons for full screen immersion
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  runApp(const MyApp());
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(estiloBarras);
+  await Api.init();
+  Api.onSesionVencida = () => navigatorKey.currentState?.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen(mensaje: 'Tu sesión venció. Entra de nuevo.')),
+        (_) => false,
+      );
+  runApp(const WmsApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class WmsApp extends StatefulWidget {
+  const WmsApp({super.key});
+  @override
+  State<WmsApp> createState() => _WmsAppState();
+}
+
+class _WmsAppState extends State<WmsApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Escaner Premium',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF2F2F7), // Apple System Gray 6 (Neutral background)
-        colorScheme: const ColorScheme.light(
-          primary: Color(0xFF007AFF), // Apple Standard Blue
-          secondary: Color(0xFF5856D6), // Apple Purple
-          surface: Colors.white,
-          background: Color(0xFFF2F2F7),
-          onPrimary: Colors.white,
-          onSecondary: Colors.white,
-          onSurface: Colors.black, // Pure black titles
-          onBackground: Colors.black,
-        ),
-        textTheme: GoogleFonts.interTextTheme(
-          ThemeData.light().textTheme,
-        ),
-      ),
-      home: const SearchScreen(),
-    );
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) Api.enviarCola();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'WMS Nieto',
+        debugShowCheckedModeBanner: false,
+        navigatorKey: navigatorKey,
+        scaffoldMessengerKey: messengerKey,
+        theme: buildTheme(),
+        home: Api.servidor.isEmpty
+            ? const AjustesScreen(primeraVez: true)
+            : Api.token == null
+                ? const LoginScreen()
+                : const Shell(),
+      );
 }
